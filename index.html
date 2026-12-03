@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>导图工坊 · MindMap Studio — 一键思维导图</title>
+  <meta name="description" content="导图工坊：用 Markdown 大纲一键生成思维导图，支持导出 SVG / PNG、链接分享，本地自动保存。" />
+  <meta name="theme-color" content="#f7f6f3" />
+  <link rel="stylesheet" href="css/app.css" />
+  <!-- 第三方库（固定版本，jsDelivr + SRI）。classic script 与 module 按文档顺序执行。 -->
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.13/dist/browser/index.js" integrity="sha384-Q/2tZwevUze9XwrrDHllMasqmUjcfgDdcfZjt49+16fHY5TOHnFgUajUJ6klTKml" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/markmap-lib@0.18.13/dist/browser/index.iife.js" integrity="sha384-JKnEtz0ZYvRBC6U0aZnI0CWdeSvVTZmNYxtIwii4PHiIu6lA5pPjFhAs9WCcXG11" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" integrity="sha384-0d+Gr7vM4Drod8E3hXKgciWJSWbjD/opKLLygI9ktiWbuvlDwQLzU46wJ9s5gsp7" crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-view="editor">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">导图工坊</span>
+      <span class="brand-sub">MindMap Studio</span>
+    </div>
+    <nav class="actions" aria-label="主要操作">
+      <button type="button" class="btn" id="btn-new">新建</button>
+      <div class="menu">
+        <button type="button" class="btn" id="btn-templates" aria-haspopup="true" aria-expanded="false">模板<span class="caret" aria-hidden="true"></span></button>
+        <div class="menu-list" id="menu-templates" role="menu" hidden></div>
+      </div>
+      <button type="button" class="btn" id="btn-docs">我的导图</button>
+      <div class="menu">
+        <button type="button" class="btn" id="btn-export" aria-haspopup="true" aria-expanded="false">导出<span class="caret" aria-hidden="true"></span></button>
+        <div class="menu-list" id="menu-export" role="menu" hidden>
+          <button type="button" role="menuitem" data-export="svg">导出 SVG（矢量）</button>
+          <button type="button" role="menuitem" data-export="png">导出 PNG（2 倍清晰度）</button>
+        </div>
+      </div>
+      <button type="button" class="btn" id="btn-share">分享</button>
+      <span class="tip-wrap" tabindex="0" data-tip="AI 一键生成导图正在开发中，敬请期待" title="AI 一键生成导图正在开发中，敬请期待">
+        <button type="button" class="btn btn-ai" id="btn-ai" disabled>AI 生成（即将上线）</button>
+      </span>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="btn btn-icon" id="btn-theme" aria-label="切换深色/浅色主题" title="切换主题">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="icon-moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="btn" id="btn-about">关于</button>
+    </nav>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="视图切换">
+    <button type="button" role="tab" id="tab-editor" aria-selected="true" data-view="editor">大纲</button>
+    <button type="button" role="tab" id="tab-preview" aria-selected="false" data-view="preview">导图</button>
+  </div>
+
+  <main class="workspace">
+    <section class="pane pane-editor" aria-label="大纲编辑">
+      <div class="pane-head">
+        <span class="pane-title" id="doc-title">未命名导图</span>
+        <span class="save-state" id="save-state" aria-live="polite"></span>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="# 主题&#10;## 分支一&#10;- 要点&#10;## 分支二&#10;- 要点"></textarea>
+      </div>
+      <p class="hint">用 Markdown 写大纲：<code>#</code> 为中心主题，<code>##</code> 为分支，<code>-</code> 列表为细节，缩进表示层级。</p>
+    </section>
+
+    <section class="pane pane-preview" aria-label="导图预览">
+      <div class="pane-head preview-tools">
+        <button type="button" class="btn btn-sm" id="btn-fit">适应窗口</button>
+        <button type="button" class="btn btn-sm" id="btn-expand">展开全部</button>
+        <button type="button" class="btn btn-sm" id="btn-collapse">折叠</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" aria-label="缩小">−</button>
+        <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" aria-label="放大">+</button>
+      </div>
+      <div class="canvas">
+        <svg id="mindmap" role="img" aria-label="思维导图预览"></svg>
+        <div class="canvas-msg" id="canvas-msg" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-docs" class="dialog">
+    <form method="dialog" class="dialog-head">
+      <h2>我的导图</h2>
+      <button class="btn btn-icon" value="close" aria-label="关闭">×</button>
+    </form>
+    <p class="dialog-note">导图保存在本浏览器中（最多 20 篇），清除浏览器数据会一并清除。</p>
+    <ul class="doc-list" id="doc-list"></ul>
+  </dialog>
+
+  <dialog id="dlg-about" class="dialog">
+    <form method="dialog" class="dialog-head">
+      <h2>关于导图工坊</h2>
+      <button class="btn btn-icon" value="close" aria-label="关闭">×</button>
+    </form>
+    <div class="about">
+      <p><strong>导图工坊 MindMap Studio</strong>：写下大纲，一键得到清晰的思维导图。所有内容只保存在你的浏览器里。</p>
+      <p>本应用使用以下开源软件，在此致谢并按其许可证要求附上版权与许可声明：</p>
+      <h3>markmap（markmap-lib、markmap-view）— MIT License</h3>
+      <pre>Copyright (c) 2020 Gerald
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+      <h3>D3.js — ISC License</h3>
+      <pre>Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.</pre>
+      <h3>lz-string — MIT License</h3>
+      <pre>Copyright (c) 2013 pieroxy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+      <p class="muted">导图工坊本身以 MIT 许可证发布，Copyright (c) 2026 hankeyi1206。</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
