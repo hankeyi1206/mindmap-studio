@@ -5,6 +5,7 @@ import * as store from './storage.js';
 import { exportSVG, exportPNG } from './export.js';
 import { buildShareUrl, readHash, clearHash, copyText } from './share.js';
 import { templates, welcomeContent, blankContent } from './templates.js';
+import { generateOutline } from './ai.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -351,6 +352,35 @@ function initShare() {
   });
 }
 
+/* ---------------- AI 生成 ---------------- */
+function initAI() {
+  const dlg = $('#dlg-ai'), form = $('#ai-form'), input = $('#ai-input');
+  const status = $('#ai-status'), submit = $('#ai-submit');
+  $('#btn-ai').addEventListener('click', () => {
+    status.textContent = '生成结果会存为一篇新导图';
+    dlg.showModal();
+    input.focus();
+  });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const text = input.value.trim();
+    if (!text) { status.textContent = '请先输入主题或文字'; return; }
+    submit.disabled = true; input.disabled = true;
+    status.textContent = 'AI 正在思考，通常 5~15 秒…';
+    try {
+      const md = await generateOutline(text);
+      dlg.close();
+      input.value = '';
+      newDoc(md, 'AI 导图已生成');
+      setView('preview');
+    } catch (err) {
+      status.textContent = err.message || 'AI 生成失败，请稍后再试';
+    } finally {
+      submit.disabled = false; input.disabled = false;
+    }
+  });
+}
+
 /* ---------------- 视图（手机端标签） ---------------- */
 function setView(view) {
   document.body.dataset.view = view;
@@ -414,6 +444,7 @@ function boot() {
   initTabs();
   initPreviewTools();
   initDocsDialog();
+  initAI();
   initMisc();
   initDocs();
   // 调试 / 自动化测试用

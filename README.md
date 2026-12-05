@@ -14,7 +14,7 @@
 - **自动保存与「我的导图」**：自动保存到 localStorage，下次打开恢复；最多保存 20 篇（超出时移除最早修改的一篇），可打开、重命名、删除。标题默认取第一个标题行。
 - **浅色 / 深色主题**：默认跟随系统，可手动切换并记住。
 - **关于**：第三方开源软件的版权与许可声明。
-- **AI 生成**：按钮已预留（禁用，显示「即将上线」）。
+- **AI 生成**：已接入，经 Cloudflare Worker（mindmap-ai）中转智谱 GLM，先用 GLM-5.3-Flash，失败自动切 GLM-4.7-Flash。
 
 ## 目录结构
 
@@ -29,7 +29,7 @@ mindmap-studio/
 ├── js/export.js        导出 SVG / PNG
 ├── js/share.js         分享链接编码 / 解码、复制到剪贴板
 ├── js/templates.js     内置模板与欢迎文档
-├── js/ai.js            AI 生成占位（generateOutline，尚未接入）
+├── js/ai.js            AI 生成（调用 Worker 中转）
 ├── .nojekyll           让 GitHub Pages 原样发布
 ├── LICENSE             MIT
 └── README.md
