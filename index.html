@@ -2,151 +2,212 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>导图工坊 · MindMap Studio — 一键思维导图</title>
-  <meta name="description" content="导图工坊：用 Markdown 大纲一键生成思维导图，支持导出 SVG / PNG、链接分享，本地自动保存。" />
-  <meta name="theme-color" content="#f7f6f3" />
+  <meta name="description" content="导图工坊：点 ＋ 就能画思维导图，支持 AI 一键生成、导出 PNG / SVG、链接分享，本地自动保存。" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="css/app.css" />
-  <!-- 第三方库（固定版本，jsDelivr + SRI）。classic script 与 module 按文档顺序执行。 -->
-  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.13/dist/browser/index.js" integrity="sha384-Q/2tZwevUze9XwrrDHllMasqmUjcfgDdcfZjt49+16fHY5TOHnFgUajUJ6klTKml" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/markmap-lib@0.18.13/dist/browser/index.iife.js" integrity="sha384-JKnEtz0ZYvRBC6U0aZnI0CWdeSvVTZmNYxtIwii4PHiIu6lA5pPjFhAs9WCcXG11" crossorigin="anonymous"></script>
+  <!-- 分享链接压缩（固定版本，jsDelivr + SRI）；加载失败时自动回退为 base64 -->
   <script defer src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" integrity="sha384-0d+Gr7vM4Drod8E3hXKgciWJSWbjD/opKLLygI9ktiWbuvlDwQLzU46wJ9s5gsp7" crossorigin="anonymous"></script>
   <script type="module" src="js/main.js"></script>
 </head>
-<body data-view="editor">
+<body data-outline="off">
+  <!-- 图标（SF Symbols 风格线条） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-new" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8L12.5 14.3 9 15l.7-3.5z"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.6l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.8M8 7.6l4-3.9 4 3.9"/><path d="M8.5 10.5H7A2.5 2.5 0 0 0 4.5 13v5A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-2.5-2.5h-1.5"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4.5 11.6 9a2 2 0 0 0 1.3 1.3l4.6 1.6-4.6 1.6a2 2 0 0 0-1.3 1.3L10 19.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 12l4.6-1.6a2 2 0 0 0 1.3-1.3z"/><path d="M18 3v4M16 5h4M18.5 16v3M17 17.5h3"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15"/><rect x="8.5" y="9.5" width="7" height="5" rx="1.5"/></symbol>
+      <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M10.5 7.8v5.4M7.8 10.5h5.4"/></symbol>
+      <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20 20M7.8 10.5h5.4"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H11"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 4.5-4.5L15 5"/><path d="M19.5 9.5h-10a5 5 0 0 0 0 10H13"/></symbol>
+      <symbol id="i-outline" viewBox="0 0 24 24"><path d="M9 6h11M12 12h8M12 18h8"/><circle cx="4.8" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><rect x="2.5" y="9.5" width="6" height="5" rx="2.5"/><rect x="15.5" y="3.5" width="6" height="5" rx="2.5"/><rect x="15.5" y="15.5" width="6" height="5" rx="2.5"/><path d="M8.5 12c3.5 0 3.5-6 7-6M8.5 12c3.5 0 3.5 6 7 6"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.2 4.3a2 2 0 0 1 2.9 0l.6.6a2 2 0 0 1 0 2.9L9 18.5 4.5 19.5l1-4.5z"/><path d="m14.5 6 3.5 3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7"/><path d="m6.5 6.5.8 11.7A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8l.8-11.7M10.2 10.5v6M13.8 10.5v6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+      <symbol id="i-child" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="8" height="7" rx="3.5"/><path d="M10.5 12h4"/><circle cx="18.5" cy="12" r="3.5"/><path d="M18.5 10.3v3.4M16.8 12h3.4"/></symbol>
+      <symbol id="i-sibling" viewBox="0 0 24 24"><rect x="5" y="3.5" width="12" height="6" rx="3"/><path d="M11 9.5v3"/><circle cx="11" cy="17" r="3.5"/><path d="M11 15.3v3.4M9.3 17h3.4"/></symbol>
+      <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 3.8"/></symbol>
+      <symbol id="i-vector" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="4" height="4" rx="1"/><rect x="16.5" y="16.5" width="4" height="4" rx="1"/><path d="M7.5 5.5c6 0 11 5 11 11M5.5 7.5c0 6 5 11 11 11"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- 顶栏（毛玻璃） -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">导图工坊</span>
-      <span class="brand-sub">MindMap Studio</span>
+      <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-map"/></svg></span>
+      <div class="brand-text">
+        <button type="button" class="doc-title" id="doc-title" title="我的导图">未命名导图</button>
+        <span class="brand-line"><span class="brand-name">导图工坊</span><span class="beta">公测版</span><span class="save-state" id="save-state" aria-live="polite"></span></span>
+      </div>
     </div>
-    <nav class="actions" aria-label="主要操作">
-      <button type="button" class="btn" id="btn-new">新建</button>
-      <div class="menu">
-        <button type="button" class="btn" id="btn-templates" aria-haspopup="true" aria-expanded="false">模板<span class="caret" aria-hidden="true"></span></button>
-        <div class="menu-list" id="menu-templates" role="menu" hidden></div>
+
+    <nav class="actions desktop-only" aria-label="主要操作">
+      <button type="button" class="tb-btn" id="btn-new"><svg class="icon"><use href="#i-new"/></svg><span>新建</span></button>
+      <button type="button" class="tb-btn" id="btn-templates"><svg class="icon"><use href="#i-grid"/></svg><span>模板</span></button>
+      <button type="button" class="tb-btn" id="btn-docs"><svg class="icon"><use href="#i-folder"/></svg><span>我的导图</span></button>
+      <button type="button" class="tb-btn" id="btn-export"><svg class="icon"><use href="#i-download"/></svg><span>导出</span></button>
+      <button type="button" class="tb-btn" id="btn-share"><svg class="icon"><use href="#i-share"/></svg><span>分享</span></button>
+      <div class="segmented" role="tablist" aria-label="编辑方式">
+        <button type="button" role="tab" data-mode="map" aria-selected="true">导图</button>
+        <button type="button" role="tab" data-mode="outline" aria-selected="false">大纲</button>
       </div>
-      <button type="button" class="btn" id="btn-docs">我的导图</button>
-      <div class="menu">
-        <button type="button" class="btn" id="btn-export" aria-haspopup="true" aria-expanded="false">导出<span class="caret" aria-hidden="true"></span></button>
-        <div class="menu-list" id="menu-export" role="menu" hidden>
-          <button type="button" role="menuitem" data-export="svg">导出 SVG（矢量）</button>
-          <button type="button" role="menuitem" data-export="png">导出 PNG（2 倍清晰度）</button>
-        </div>
-      </div>
-      <button type="button" class="btn" id="btn-share">分享</button>
-      <button type="button" class="btn btn-ai btn-primary" id="btn-ai">AI 生成</button>
-      <span class="sep" aria-hidden="true"></span>
-      <button type="button" class="btn btn-icon" id="btn-theme" aria-label="切换深色/浅色主题" title="切换主题">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="icon-moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="btn" id="btn-about">关于</button>
+      <button type="button" class="tb-icon" id="btn-theme" aria-label="切换深色/浅色模式" title="深色模式"><svg class="icon icon-moon"><use href="#i-moon"/></svg><svg class="icon icon-sun"><use href="#i-sun"/></svg></button>
+      <button type="button" class="tb-icon" id="btn-about" aria-label="关于" title="关于"><svg class="icon"><use href="#i-info"/></svg></button>
+      <button type="button" class="pill-btn" id="btn-ai"><svg class="icon"><use href="#i-sparkles"/></svg><span>AI 生成</span></button>
     </nav>
+
+    <div class="actions mobile-only">
+      <button type="button" class="tb-icon" id="m-share" aria-label="分享"><svg class="icon"><use href="#i-share"/></svg></button>
+    </div>
   </header>
 
-  <div class="notice" role="status"><strong>公测版</strong>：AI 一键生成已上线，输入主题或粘贴一段文字即可生成导图（每人每天 30 次）。</div>
-
-  <div class="tabs" role="tablist" aria-label="视图切换">
-    <button type="button" role="tab" id="tab-editor" aria-selected="true" data-view="editor">大纲</button>
-    <button type="button" role="tab" id="tab-preview" aria-selected="false" data-view="preview">导图</button>
-  </div>
-
   <main class="workspace">
-    <section class="pane pane-editor" aria-label="大纲编辑">
-      <div class="pane-head">
-        <span class="pane-title" id="doc-title">未命名导图</span>
-        <span class="save-state" id="save-state" aria-live="polite"></span>
+    <!-- 文本大纲（次要视图，默认隐藏） -->
+    <aside class="outline" aria-label="文本大纲">
+      <div class="outline-head">
+        <div>
+          <h2>文本大纲</h2>
+          <p class="outline-hint"><code>#</code> 中心主题 · <code>##</code> 分支 · <code>-</code> 要点，缩进表示层级</p>
+        </div>
+        <button type="button" class="text-btn" id="btn-outline-done">完成</button>
       </div>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
           placeholder="# 主题&#10;## 分支一&#10;- 要点&#10;## 分支二&#10;- 要点"></textarea>
       </div>
-      <p class="hint">用 Markdown 写大纲：<code>#</code> 为中心主题，<code>##</code> 为分支，<code>-</code> 列表为细节，缩进表示层级。</p>
-    </section>
+    </aside>
 
-    <section class="pane pane-preview" aria-label="导图预览">
-      <div class="pane-head preview-tools">
-        <button type="button" class="btn btn-sm" id="btn-fit">适应窗口</button>
-        <button type="button" class="btn btn-sm" id="btn-expand">展开全部</button>
-        <button type="button" class="btn btn-sm" id="btn-collapse">折叠</button>
-        <span class="grow"></span>
-        <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" aria-label="缩小">−</button>
-        <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" aria-label="放大">+</button>
-      </div>
-      <div class="canvas">
-        <svg id="mindmap" role="img" aria-label="思维导图预览"></svg>
-        <div class="canvas-msg" id="canvas-msg" hidden></div>
+    <!-- 可视化导图 -->
+    <section class="canvas" id="canvas" aria-label="思维导图（点 ＋ 添加分支）">
+      <div class="canvas-tools" role="toolbar" aria-label="画布">
+        <button type="button" class="ct-btn" id="btn-undo" aria-label="撤销" title="撤销" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
+        <button type="button" class="ct-btn" id="btn-redo" aria-label="重做" title="重做" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
+        <span class="ct-sep"></span>
+        <button type="button" class="ct-btn desktop-only" id="btn-zoom-in" aria-label="放大" title="放大"><svg class="icon"><use href="#i-zoom-in"/></svg></button>
+        <button type="button" class="ct-btn desktop-only" id="btn-zoom-out" aria-label="缩小" title="缩小"><svg class="icon"><use href="#i-zoom-out"/></svg></button>
+        <button type="button" class="ct-btn" id="btn-fit" aria-label="适应屏幕" title="适应屏幕"><svg class="icon"><use href="#i-fit"/></svg></button>
       </div>
     </section>
   </main>
 
-  <dialog id="dlg-docs" class="dialog">
-    <form method="dialog" class="dialog-head">
-      <h2>我的导图</h2>
-      <button class="btn btn-icon" value="close" aria-label="关闭">×</button>
-    </form>
-    <p class="dialog-note">导图保存在本浏览器中（最多 20 篇），清除浏览器数据会一并清除。</p>
-    <ul class="doc-list" id="doc-list"></ul>
+  <!-- 手机底部标签栏 -->
+  <nav class="tabbar mobile-only" aria-label="主要操作">
+    <button type="button" id="m-new"><svg class="icon"><use href="#i-new"/></svg><span>新建</span></button>
+    <button type="button" id="m-templates"><svg class="icon"><use href="#i-grid"/></svg><span>模板</span></button>
+    <button type="button" id="m-ai" class="tab-ai"><span class="tab-ai-dot"><svg class="icon"><use href="#i-sparkles"/></svg></span><span>AI 生成</span></button>
+    <button type="button" id="m-docs"><svg class="icon"><use href="#i-folder"/></svg><span>我的导图</span></button>
+    <button type="button" id="m-more"><svg class="icon"><use href="#i-more"/></svg><span>更多</span></button>
+  </nav>
+
+  <!-- 模板 -->
+  <dialog id="sheet-templates" class="sheet" aria-labelledby="t-templates">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-templates">从模板新建</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <ul class="list" id="tpl-list"></ul>
+    </div>
   </dialog>
 
-  <dialog id="dlg-ai" class="dialog">
-    <form method="dialog" class="dialog-head">
-      <h2>AI 一键生成导图</h2>
-      <button class="btn btn-icon" value="close" aria-label="关闭">×</button>
-    </form>
-    <form class="ai-form" id="ai-form">
-      <textarea id="ai-input" rows="6" maxlength="4000" placeholder="输入一个主题（如「如何学好英语」），或粘贴一段文章/笔记"></textarea>
-      <div class="ai-actions">
-        <span class="dialog-note" id="ai-status">生成结果会存为一篇新导图</span>
-        <button type="submit" class="btn btn-primary" id="ai-submit">生成</button>
+  <!-- 我的导图 -->
+  <dialog id="sheet-docs" class="sheet" aria-labelledby="t-docs">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-docs">我的导图</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p class="sheet-note">保存在本浏览器中（最多 20 篇），清除浏览器数据会一并清除。</p>
+      <ul class="list" id="doc-list"></ul>
+    </div>
+  </dialog>
+
+  <!-- 导出 -->
+  <dialog id="sheet-export" class="sheet" aria-labelledby="t-export">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-export">导出导图</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <ul class="list">
+        <li><button type="button" class="row" data-export="png"><span class="row-icon c-blue"><svg class="icon"><use href="#i-photo"/></svg></span><span class="row-main"><span class="row-title">PNG 图片</span><span class="row-sub">高清 2 倍，白底，适合发微信、插入文档</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+        <li><button type="button" class="row" data-export="svg"><span class="row-icon c-orange"><svg class="icon"><use href="#i-vector"/></svg></span><span class="row-main"><span class="row-title">SVG 矢量图</span><span class="row-sub">无限放大不失真，适合打印和二次编辑</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- 更多（手机） -->
+  <dialog id="sheet-more" class="sheet" aria-labelledby="t-more">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-more">更多</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <ul class="list">
+        <li><button type="button" class="row" data-more="export"><span class="row-icon c-blue"><svg class="icon"><use href="#i-download"/></svg></span><span class="row-main"><span class="row-title">导出图片</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+        <li><button type="button" class="row" data-more="share"><span class="row-icon c-green"><svg class="icon"><use href="#i-link"/></svg></span><span class="row-main"><span class="row-title">复制分享链接</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+        <li><button type="button" class="row" data-more="outline"><span class="row-icon c-indigo"><svg class="icon"><use href="#i-outline"/></svg></span><span class="row-main"><span class="row-title">文本大纲</span><span class="row-sub">用 Markdown 文字编辑</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+      </ul>
+      <ul class="list">
+        <li><button type="button" class="row" data-more="theme" role="switch" aria-checked="false" id="more-theme"><span class="row-icon c-gray"><svg class="icon"><use href="#i-moon"/></svg></span><span class="row-main"><span class="row-title">深色模式</span></span><span class="switch" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="row" data-more="about"><span class="row-icon c-gray"><svg class="icon"><use href="#i-info"/></svg></span><span class="row-main"><span class="row-title">关于导图工坊</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- AI 生成 -->
+  <dialog id="sheet-ai" class="sheet" aria-labelledby="t-ai">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-ai">AI 一键生成</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <form class="sheet-body ai-form" id="ai-form">
+      <div class="field">
+        <textarea id="ai-input" rows="5" maxlength="4000" placeholder="输入一个主题（如「如何学好英语」），或粘贴一段文章、笔记"></textarea>
       </div>
+      <div class="chips" id="ai-chips">
+        <button type="button" class="chip">如何学好英语</button>
+        <button type="button" class="chip">时间管理方法</button>
+        <button type="button" class="chip">考研复习计划</button>
+        <button type="button" class="chip">新媒体运营入门</button>
+      </div>
+      <p class="sheet-note" id="ai-status" aria-live="polite">生成结果会存为一篇新导图，可以继续点 ＋ 修改。每人每天 30 次。</p>
+      <button type="submit" class="pill-btn pill-lg" id="ai-submit"><svg class="icon"><use href="#i-sparkles"/></svg><span>生成导图</span></button>
     </form>
   </dialog>
 
-  <dialog id="dlg-about" class="dialog">
-    <form method="dialog" class="dialog-head">
-      <h2>关于导图工坊</h2>
-      <button class="btn btn-icon" value="close" aria-label="关闭">×</button>
-    </form>
-    <div class="about">
-      <p><strong>导图工坊 MindMap Studio</strong>：写下大纲，一键得到清晰的思维导图。所有内容只保存在你的浏览器里。</p>
+  <!-- 确认 -->
+  <dialog id="sheet-confirm" class="sheet sheet-alert" aria-labelledby="t-confirm">
+    <div class="alert-box">
+      <h2 id="t-confirm">确定删除？</h2>
+      <p id="confirm-msg"></p>
+    </div>
+    <div class="alert-actions">
+      <button type="button" class="alert-btn danger" id="confirm-ok">删除</button>
+      <button type="button" class="alert-btn" id="confirm-cancel">取消</button>
+    </div>
+  </dialog>
+
+  <!-- 关于 -->
+  <dialog id="sheet-about" class="sheet" aria-labelledby="t-about">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-about">关于导图工坊</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body about">
+      <p><strong>导图工坊 MindMap Studio</strong>：点 ＋ 添加主题和分支，几下就是一张清晰的思维导图。所有内容只保存在你的浏览器里。</p>
+      <ul class="about-tips">
+        <li>点节点右侧的 <b>＋</b>：添加子分支</li>
+        <li>点一下节点选中，再点一下修改文字</li>
+        <li>单指拖动画布，双指缩放</li>
+        <li>电脑上：Tab 加子分支、Enter 加同级、Delete 删除、Ctrl+Z 撤销</li>
+      </ul>
       <p>本应用使用以下开源软件，在此致谢并按其许可证要求附上版权与许可声明：</p>
-      <h3>markmap（markmap-lib、markmap-view）— MIT License</h3>
-      <pre>Copyright (c) 2020 Gerald
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre>
-      <h3>D3.js — ISC License</h3>
-      <pre>Copyright 2010-2026 Mike Bostock
-
-Permission to use, copy, modify, and/or distribute this software for any purpose
-with or without fee is hereby granted, provided that the above copyright notice
-and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
-FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
-OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
-TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
-THIS SOFTWARE.</pre>
       <h3>lz-string — MIT License</h3>
       <pre>Copyright (c) 2013 pieroxy
 
