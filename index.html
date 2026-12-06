@@ -26,6 +26,7 @@
       <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4.5 11.6 9a2 2 0 0 0 1.3 1.3l4.6 1.6-4.6 1.6a2 2 0 0 0-1.3 1.3L10 19.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 12l4.6-1.6a2 2 0 0 0 1.3-1.3z"/><path d="M18 3v4M16 5h4M18.5 16v3M17 17.5h3"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7M12 16.6v.1"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
       <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
       <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15"/><rect x="8.5" y="9.5" width="7" height="5" rx="1.5"/></symbol>
@@ -68,6 +69,7 @@
         <button type="button" role="tab" data-mode="outline" aria-selected="false">大纲</button>
       </div>
       <button type="button" class="tb-icon" id="btn-theme" aria-label="切换深色/浅色模式" title="深色模式"><svg class="icon icon-moon"><use href="#i-moon"/></svg><svg class="icon icon-sun"><use href="#i-sun"/></svg></button>
+      <button type="button" class="tb-icon" id="btn-help" aria-label="使用教程" title="使用教程"><svg class="icon"><use href="#i-help"/></svg></button>
       <button type="button" class="tb-icon" id="btn-about" aria-label="关于" title="关于"><svg class="icon"><use href="#i-info"/></svg></button>
       <button type="button" class="pill-btn" id="btn-ai"><svg class="icon"><use href="#i-sparkles"/></svg><span>AI 生成</span></button>
     </nav>
@@ -159,6 +161,7 @@
       </ul>
       <ul class="list">
         <li><button type="button" class="row" data-more="theme" role="switch" aria-checked="false" id="more-theme"><span class="row-icon c-gray"><svg class="icon"><use href="#i-moon"/></svg></span><span class="row-main"><span class="row-title">深色模式</span></span><span class="switch" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="row" data-more="help"><span class="row-icon c-orange"><svg class="icon"><use href="#i-help"/></svg></span><span class="row-main"><span class="row-title">使用教程</span><span class="row-sub">一分钟学会做导图</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
         <li><button type="button" class="row" data-more="about"><span class="row-icon c-gray"><svg class="icon"><use href="#i-info"/></svg></span><span class="row-main"><span class="row-title">关于导图工坊</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
       </ul>
     </div>
@@ -192,6 +195,25 @@
     <div class="alert-actions">
       <button type="button" class="alert-btn danger" id="confirm-ok">删除</button>
       <button type="button" class="alert-btn" id="confirm-cancel">取消</button>
+    </div>
+  </dialog>
+
+  <!-- 使用教程 -->
+  <dialog id="sheet-help" class="sheet" aria-labelledby="t-help">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-help">使用教程</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body">
+      <p class="guide-lead">三步就能做出一张思维导图：点 ＋ 写主题，点 ＋ 加分支，点节点改文字。</p>
+      <ol class="guide">
+                <li class="guide-step"><span class="guide-num c-blue">1</span><div><h3>点中间的 ＋，写下中心主题</h3><p>打开就是一张空白导图，中间只有一个蓝色 <b>＋</b>。点它，输入主题（比如「学习计划」），按回车或点空白处完成。</p></div></li>
+        <li class="guide-step"><span class="guide-num c-green">2</span><div><h3>点节点后面的 ＋，添加分支</h3><p>每个节点右边都有一个小 <b>＋</b>。点一下就长出一个新分支，直接输入文字。想再往下分，就点新分支后面的 <b>＋</b>。</p></div></li>
+        <li class="guide-step"><span class="guide-num c-orange">3</span><div><h3>点节点，修改或删除</h3><p>点一下节点会弹出小工具条：<b>子分支</b>、<b>同级</b>、<b>编辑</b>、<b>删除</b>。再点一下已选中的节点，也能直接改文字。点空白处取消选中。</p></div></li>
+        <li class="guide-step"><span class="guide-num c-purple">4</span><div><h3>拖动、缩放、撤销</h3><p>单指拖动画布，双指捏合缩放。右下角的按钮可以 <b>撤销</b>、<b>重做</b>，或一键 <b>适应屏幕</b>。</p></div></li>
+        <li class="guide-step"><span class="guide-num c-indigo">5</span><div><h3>不想自己写？用 AI 生成</h3><p>点底部 <b>AI 生成</b>，输入一个主题或粘贴一段文章、笔记，几秒钟自动生成导图，生成后还能继续点 ＋ 修改。</p></div></li>
+        <li class="guide-step"><span class="guide-num c-teal">6</span><div><h3>套模板、存档、导出、分享</h3><p><b>模板</b>里有读书笔记、考研、项目规划、会议纪要。导图自动保存在<b>我的导图</b>（最多 20 篇）。在<b>更多</b>里可以导出 PNG / SVG 图片，或复制链接发给别人。</p></div></li>
+      </ol>
+      <p class="guide-foot">电脑快捷键：Tab 加子分支 · Enter 加同级 · Delete 删除 · 方向键切换节点 · Ctrl+Z 撤销</p>
+      <button type="button" class="pill-btn pill-lg guide-btn" id="help-start">开始制作</button>
     </div>
   </dialog>
 

@@ -26,6 +26,7 @@ const els = {
     more: $('#sheet-more'),
     ai: $('#sheet-ai'),
     about: $('#sheet-about'),
+    help: $('#sheet-help'),
     confirm: $('#sheet-confirm'),
   },
 };
@@ -244,8 +245,11 @@ function initDocs() {
     newDoc(shared, '已打开分享的导图，并保存到「我的导图」');
     return;
   }
-  if (current) openDoc(current);
-  else newDoc(welcomeContent);
+  // 默认打开空白导图（只有一个 ＋）；旧版自动生成的欢迎导图不再默认展示
+  if (current && current.content.trim() && current.content.trim() !== welcomeContent.trim()) openDoc(current);
+  else if (current) { current.content = blankContent; openDoc(current); }
+  else newDoc(blankContent);
+  maybeShowGuide();
   if (initialHash && /^#(md|b64)=/.test(initialHash)) toast('分享链接无法解析，已打开上次的导图');
 }
 
@@ -514,6 +518,8 @@ function initMisc() {
   $('#btn-share').addEventListener('click', share);
   $('#m-share').addEventListener('click', share);
   $('#btn-about').addEventListener('click', () => openSheet(els.sheets.about));
+  $('#btn-help').addEventListener('click', () => openSheet(els.sheets.help));
+  $('#help-start').addEventListener('click', () => closeSheet(els.sheets.help));
   $('#m-more').addEventListener('click', () => openSheet(els.sheets.more));
   els.sheets.more.addEventListener('click', (ev) => {
     const act = ev.target.closest('[data-more]')?.dataset.more;
@@ -523,6 +529,7 @@ function initMisc() {
     if (act === 'export') setTimeout(() => openSheet(els.sheets.export), 220);
     else if (act === 'share') share();
     else if (act === 'outline') setOutline(true);
+    else if (act === 'help') setTimeout(() => openSheet(els.sheets.help), 220);
     else if (act === 'about') setTimeout(() => openSheet(els.sheets.about), 220);
   });
 
@@ -566,3 +573,11 @@ function boot() {
 }
 
 boot();
+
+
+/* ---------------- 新手教程 ---------------- */
+function maybeShowGuide() {
+  let seen = false;
+  try { seen = localStorage.getItem('mm-guide-seen') === '1'; localStorage.setItem('mm-guide-seen', '1'); } catch {}
+  if (!seen) setTimeout(() => openSheet(els.sheets.help), 500);
+}
