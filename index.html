@@ -14,6 +14,15 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-outline="off">
+  <!-- 老网址（github.io）显示升级提示 -->
+  <div id="moved-banner" hidden>网址已升级，国内访问更快：<a id="moved-link" href="https://mindmap.us.ci/">mindmap.us.ci</a></div>
+  <script>
+    if (/github\.io$/.test(location.hostname)) {
+      var b = document.getElementById('moved-banner'), a = document.getElementById('moved-link');
+      a.href = 'https://mindmap.us.ci/' + location.hash;
+      b.hidden = false; document.documentElement.classList.add('has-moved');
+    }
+  </script>
   <!-- 图标（SF Symbols 风格线条） -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
