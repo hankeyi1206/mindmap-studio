@@ -27,6 +27,7 @@
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
       <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7M12 16.6v.1"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
       <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
       <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15"/><rect x="8.5" y="9.5" width="7" height="5" rx="1.5"/></symbol>
@@ -70,6 +71,7 @@
       </div>
       <button type="button" class="tb-icon" id="btn-theme" aria-label="切换深色/浅色模式" title="深色模式"><svg class="icon icon-moon"><use href="#i-moon"/></svg><svg class="icon icon-sun"><use href="#i-sun"/></svg></button>
       <button type="button" class="tb-icon" id="btn-help" aria-label="使用教程" title="使用教程"><svg class="icon"><use href="#i-help"/></svg></button>
+      <button type="button" class="tb-icon" id="btn-tip" aria-label="赞赏作者" title="赞赏作者"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button type="button" class="tb-icon" id="btn-about" aria-label="关于" title="关于"><svg class="icon"><use href="#i-info"/></svg></button>
       <button type="button" class="pill-btn" id="btn-ai"><svg class="icon"><use href="#i-sparkles"/></svg><span>AI 生成</span></button>
     </nav>
@@ -162,6 +164,7 @@
       <ul class="list">
         <li><button type="button" class="row" data-more="theme" role="switch" aria-checked="false" id="more-theme"><span class="row-icon c-gray"><svg class="icon"><use href="#i-moon"/></svg></span><span class="row-main"><span class="row-title">深色模式</span></span><span class="switch" aria-hidden="true"></span></button></li>
         <li><button type="button" class="row" data-more="help"><span class="row-icon c-orange"><svg class="icon"><use href="#i-help"/></svg></span><span class="row-main"><span class="row-title">使用教程</span><span class="row-sub">一分钟学会做导图</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
+        <li><button type="button" class="row" data-more="tip"><span class="row-icon c-pink"><svg class="icon"><use href="#i-heart"/></svg></span><span class="row-main"><span class="row-title">赞赏作者</span><span class="row-sub">觉得好用，请作者喝杯咖啡</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
         <li><button type="button" class="row" data-more="about"><span class="row-icon c-gray"><svg class="icon"><use href="#i-info"/></svg></span><span class="row-main"><span class="row-title">关于导图工坊</span></span><svg class="icon chevron"><use href="#i-chevron"/></svg></button></li>
       </ul>
     </div>
@@ -214,6 +217,20 @@
       </ol>
       <p class="guide-foot">电脑快捷键：Tab 加子分支 · Enter 加同级 · Delete 删除 · 方向键切换节点 · Ctrl+Z 撤销</p>
       <button type="button" class="pill-btn pill-lg guide-btn" id="help-start">开始制作</button>
+    </div>
+  </dialog>
+
+  <!-- 赞赏作者 -->
+  <dialog id="sheet-tip" class="sheet" aria-labelledby="t-tip">
+    <div class="grabber" aria-hidden="true"></div>
+    <header class="sheet-head"><h2 id="t-tip">赞赏作者</h2><button type="button" class="close-btn" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="sheet-body tip">
+      <p class="tip-lead">导图工坊免费使用。如果它帮到了你，欢迎随意打赏，金额多少都是鼓励。</p>
+      <div class="tip-codes">
+        <figure><img src="img/pay-wechat.jpg" alt="微信赞赏收款码" loading="lazy"><figcaption>微信</figcaption></figure>
+        <figure><img src="img/pay-alipay.jpg" alt="支付宝收款码" loading="lazy"><figcaption>支付宝</figcaption></figure>
+      </div>
+      <p class="tip-foot">手机上可长按图片保存，再用微信或支付宝「扫一扫」从相册识别。</p>
     </div>
   </dialog>
 

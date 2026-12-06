@@ -27,6 +27,7 @@ const els = {
     ai: $('#sheet-ai'),
     about: $('#sheet-about'),
     help: $('#sheet-help'),
+    tip: $('#sheet-tip'),
     confirm: $('#sheet-confirm'),
   },
 };
@@ -518,6 +519,7 @@ function initMisc() {
   $('#btn-share').addEventListener('click', share);
   $('#m-share').addEventListener('click', share);
   $('#btn-about').addEventListener('click', () => openSheet(els.sheets.about));
+  $('#btn-tip').addEventListener('click', () => openSheet(els.sheets.tip));
   $('#btn-help').addEventListener('click', () => openSheet(els.sheets.help));
   $('#help-start').addEventListener('click', () => closeSheet(els.sheets.help));
   $('#m-more').addEventListener('click', () => openSheet(els.sheets.more));
@@ -530,6 +532,7 @@ function initMisc() {
     else if (act === 'share') share();
     else if (act === 'outline') setOutline(true);
     else if (act === 'help') setTimeout(() => openSheet(els.sheets.help), 220);
+    else if (act === 'tip') setTimeout(() => openSheet(els.sheets.tip), 220);
     else if (act === 'about') setTimeout(() => openSheet(els.sheets.about), 220);
   });
 
